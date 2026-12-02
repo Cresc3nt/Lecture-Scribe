@@ -1,0 +1,12 @@
+{
+  "name": "lecture-scribe",
+  "version": "0.1.0",
+  "author": {
+    "name": "Cresc3nt",
+    "url": "https://github.com/Cresc3nt"
+  },
+  "repository": "https://github.com/Cresc3nt/lecture-scribe",
+  "description": "Turn open frontier CS courses into structured, textbook-grade LaTeX/PDF scribe notes.",
+  "license": "MIT",
+  "keywords": ["latex", "lecture-notes", "scribe-notes", "cs-courses", "whisper"]
+}

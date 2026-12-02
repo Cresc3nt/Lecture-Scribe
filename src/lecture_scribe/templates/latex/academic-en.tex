@@ -1,0 +1,117 @@
+\documentclass[a4paper,11pt]{article}
+
+% Cross-platform English XeLaTeX setup
+\usepackage{fontspec}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage{etoolbox}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{tikz}
+\IfFileExists{pgfplots.sty}{
+    \usepackage{pgfplots}
+    \pgfplotsset{compat=1.18}
+}{}
+
+\renewcommand{\lstlistingname}{Listing}
+
+% ===== Highlight boxes =====
+\newtcolorbox{knowledgebox}[1]{
+    enhanced, colback=blue!5!white, colframe=blue!75!black, colbacktitle=blue!75!black,
+    coltitle=white, fonttitle=\bfseries, title=#1, attach boxed title to top left={yshift=-2mm, xshift=2mm},
+    boxrule=1pt, sharp corners
+}
+
+\newtcolorbox{importantbox}[1]{
+    enhanced, colback=yellow!10!white, colframe=yellow!80!black, colbacktitle=yellow!80!black,
+    coltitle=black, fonttitle=\bfseries, title=#1, sharp corners
+}
+
+\newtcolorbox{warningbox}[1]{
+    enhanced, colback=red!5!white, colframe=red!75!black, colbacktitle=red!75!black,
+    coltitle=white, fonttitle=\bfseries, title=#1, sharp corners
+}
+
+% ===== Code listings =====
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    stringstyle=\color{red!60!black},
+    commentstyle=\color{green!60!black},
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    captionpos=b,
+    extendedchars=false
+}
+
+% ===== Figure macro =====
+\newcommand{\lecturefig}[3][\textwidth]{
+\begin{figure}[H]\centering
+\includegraphics[width=#1,height=0.72\textheight,keepaspectratio]{figures/#2}
+\caption{#3}
+\end{figure}
+}
+
+% ===== Front-page metadata =====
+\newcommand{\notetitle}{@@NOTETITLE@@}
+\newcommand{\notesubtitle}{@@NOTESUBTITLE@@}
+\newcommand{\noteauthors}{@@NOTEAUTHORS@@}
+\newcommand{\noteinstructor}{@@NOTEINSTRUCTOR@@}
+\newcommand{\notedate}{@@NOTEDATE@@}
+\newcommand{\courseurl}{@@COURSEURL@@}
+\newcommand{\videochannel}{@@VIDEOCHANNEL@@}
+\newcommand{\videopublishdate}{@@VIDEOPUBLISHDATE@@}
+\newcommand{\videoduration}{@@VIDEODURATION@@}
+\newcommand{\videourl}{@@VIDEOURL@@}
+\newcommand{\videolinklabel}{@@VIDEOLINKLABEL@@}
+\newcommand{\videocoverpath}{@@VIDEOCOVERPATH@@}
+
+\begin{document}
+
+% ===== Title page =====
+\begin{titlepage}
+\centering
+{\Large Lecture Scribe Notes\par}
+\vspace{1.2cm}
+{\huge\bfseries \notetitle\par}
+\ifdefempty{\notesubtitle}{}{
+\vspace{0.35cm}
+{\large \notesubtitle\par}
+}
+\vspace{0.5cm}
+{\large \noteauthors\par}
+\ifdefempty{\notedate}{}{
+\vspace{0.25cm}
+{\large \notedate\par}
+}
+\vspace{1.0cm}
+
+\ifdefempty{\videocoverpath}{}{
+\includegraphics[width=0.82\textwidth,height=0.40\textheight,keepaspectratio]{\videocoverpath}\par
+}
+
+\vfill
+\begin{tcolorbox}[width=0.92\textwidth, colback=black!2!white, colframe=black!60, sharp corners]
+\ifdefempty{\noteinstructor}{}{\textbf{Instructor}: \noteinstructor\par}
+\ifdefempty{\courseurl}{}{\textbf{Course Website}: \href{\courseurl}{\nolinkurl{\courseurl}}\par}
+\ifdefempty{\videochannel}{}{\textbf{Channel / Source}: \videochannel\par}
+\ifdefempty{\videopublishdate}{}{\textbf{Published}: \videopublishdate\par}
+\ifdefempty{\videoduration}{}{\textbf{Duration}: \videoduration\par}
+\ifdefempty{\videourl}{}{\textbf{Recording}: \href{\videourl}{\videolinklabel}\par}
+\end{tcolorbox}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\input{content.tex}
+
+\end{document}

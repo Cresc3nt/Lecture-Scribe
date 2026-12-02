@@ -1,0 +1,85 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lecture-scribe"
+version = "0.1.0"
+description = "Cross-platform, evidence-first LaTeX lecture notes engine for open frontier CS courses."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Cresc3nt" }
+]
+keywords = [
+  "latex",
+  "lecture-notes",
+  "scribe-notes",
+  "computer-science",
+  "whisper",
+  "education",
+  "ai-agent",
+  "skill",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Education",
+  "Topic :: Text Processing :: Markup :: LaTeX",
+]
+dependencies = [
+  "PyYAML>=6.0",
+  "Pillow>=10.0",
+  "PyMuPDF>=1.24.0",
+]
+
+[project.optional-dependencies]
+media = [
+  "yt-dlp>=2024.8.6",
+  "openai-whisper>=20240930",
+  "torch>=2.1.0",
+]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6.0",
+]
+all = [
+  "lecture-scribe[media,dev]",
+]
+
+[project.urls]
+Homepage = "https://github.com/Cresc3nt/lecture-scribe"
+Repository = "https://github.com/Cresc3nt/lecture-scribe"
+
+[project.scripts]
+lecture-scribe = "lecture_scribe.cli:main"
+lscribe = "lecture_scribe.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+lecture_scribe = [
+  "templates/latex/*.tex",
+  "templates/course-repo/*",
+  "templates/course-repo/.gitignore",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,25 @@
+name: Course Notes Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install XeLaTeX (minimal Chinese + academic packages)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-xetex texlive-lang-chinese texlive-latex-extra \
+            texlive-science fonts-fandol
+      - name: Install lecture-scribe
+        run: pip install lecture-scribe
+      - name: Run quality gate
+        run: lscribe gate --all

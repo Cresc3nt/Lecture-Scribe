@@ -1,0 +1,17 @@
+{
+  "name": "lecture-scribe",
+  "displayName": "Lecture Scribe",
+  "version": "0.1.0",
+  "author": {
+    "name": "Cresc3nt",
+    "url": "https://github.com/Cresc3nt"
+  },
+  "homepage": "https://github.com/Cresc3nt/lecture-scribe",
+  "repository": "https://github.com/Cresc3nt/lecture-scribe",
+  "description": "Turn open frontier CS courses into structured, textbook-grade LaTeX/PDF scribe notes.",
+  "suggestedPrompts": [
+    "Organize this CS lecture into clean Chinese LaTeX/PDF scribe notes",
+    "Build complete English scribe notes from this video-less lecture's materials and syllabus readings",
+    "Add the newly released lecture to my ongoing course repo, build notes.pdf, and run critic review"
+  ]
+}
