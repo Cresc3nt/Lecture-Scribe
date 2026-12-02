@@ -400,6 +400,7 @@ def ensure_video_metadata_and_cover(
     spec: SourceSpec,
     *,
     fetch_cover: bool = True,
+    force_cover: bool = False,
     cookies_from_browser: str = "",
 ) -> tuple[dict[str, Any], Path | None]:
     """Fetch video metadata (channel, duration, fallback publish date) and optional cover thumbnail."""
@@ -412,19 +413,23 @@ def ensure_video_metadata_and_cover(
         except Exception:
             meta = {}
 
-    if not meta and spec.url:
+    meta_incomplete = not meta or (
+        not meta.get("duration") and not meta.get("channel") and not meta.get("uploader") and not meta.get("owner")
+    )
+    if meta_incomplete and spec.url:
         try:
-            meta = fetch_video_metadata(spec.url, cookies_from_browser=cookies_from_browser)
-            if meta:
+            fetched = fetch_video_metadata(spec.url, cookies_from_browser=cookies_from_browser)
+            if fetched:
+                meta = fetched
                 write_json(meta_path, meta)
         except Exception:
-            meta = {}
+            pass
 
     if meta:
         sync_unit_video_metadata(unit_cfg, unit_paths, meta)
 
-    cover_path: Path | None = unit_paths.cover_jpg if unit_paths.cover_jpg.exists() else None
-    if fetch_cover and cover_path is None and spec.url:
+    cover_path: Path | None = unit_paths.cover_jpg if (unit_paths.cover_jpg.exists() and not force_cover) else None
+    if fetch_cover and (cover_path is None or force_cover) and spec.url:
         try:
             cover_path = download_cover(
                 spec.url,
@@ -433,7 +438,7 @@ def ensure_video_metadata_and_cover(
                 metadata=meta,
             )
         except Exception:
-            cover_path = None
+            cover_path = unit_paths.cover_jpg if (unit_paths.cover_jpg.exists() and not force_cover) else None
 
     return meta, cover_path
 

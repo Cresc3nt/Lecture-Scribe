@@ -403,7 +403,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--cover-policy",
         choices=["auto", "video", "slide", "none"],
         default="auto",
-        help="Title page cover image policy: auto (video cover -> slide page 1 -> none), video, slide, or none",
+        help="Title page cover image policy: auto (video thumbnail for video courses; cover-less for video-less courses unless curated), video, slide, or none",
     )
     p_init.add_argument("--instructors", default="", help="Comma-separated instructor names")
     p_init.set_defaults(func=_cmd_init)

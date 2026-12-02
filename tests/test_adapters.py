@@ -237,39 +237,81 @@ class MultimodalAdapterTests(unittest.TestCase):
             self.assertEqual(cfg_b.video_channel, "某高校课程组")
             self.assertEqual(cfg_b.duration, "01:00:05")
 
-    def test_cover_fallback_to_slide_page_one_and_none_policy(self) -> None:
+    def test_cover_policy_video_priority_videoless_default_and_multideck_prefixes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            slide_pdf = root / "slides.pdf"
+            slide_a = root / "chameleon_deck.pdf"
+            slide_b = root / "parity_bpe_deck.pdf"
             p1 = Image.new("RGB", (320, 180), (20, 50, 90))
             p2 = Image.new("RGB", (320, 180), (200, 210, 220))
-            p1.save(slide_pdf, format="PDF", save_all=True, append_images=[p2])
+            p1.save(slide_a, format="PDF", save_all=True, append_images=[p2])
+            p1.save(slide_b, format="PDF", save_all=True, append_images=[p2])
 
-            repo = init_course_repo(root / "course", course_id="slides-only", title="Slides Course")
-            # Default cover_policy="auto" with no video -> falls back to slide page 1
+            repo = init_course_repo(root / "course", course_id="seminar", title="Paper Seminar")
+
+            # 1. Video-less + auto -> MUST NOT blindly use paper PPT page 1 as cover,
+            #    and multiple PDF slide decks MUST get distinct prefixed filenames without collisions.
             unit_auto = add_unit(
                 repo,
                 unit_id="01",
-                title="Auto Slide Cover",
-                sources=[SourceSpec(type="pdf_slide", local_path=str(slide_pdf))],
+                title="Two-Paper Seminar",
+                sources=[
+                    SourceSpec(type="pdf_slide", local_path=str(slide_a)),
+                    SourceSpec(type="pdf_slide", local_path=str(slide_b)),
+                ],
             )
             res_auto = extract_unit_sources(repo, unit_auto.root)
-            self.assertTrue(unit_auto.cover_jpg.exists())
-            self.assertTrue(
-                any(f.get("source_type") == "slide_title_cover" and f.get("usage") == "title_page" for f in res_auto.figures)
-            )
+            self.assertFalse(unit_auto.cover_jpg.exists())
+            self.assertFalse(any(f.get("usage") == "title_page" for f in res_auto.figures))
+            fig_paths = [f["path"] for f in res_auto.figures]
+            self.assertEqual(len(fig_paths), 2)
+            self.assertEqual(len(set(fig_paths)), 2, "Multi-deck slide extraction must avoid filename collisions")
+            self.assertTrue(any("chameleon_deck" in p for p in fig_paths))
+            self.assertTrue(any("parity_bpe_deck" in p for p in fig_paths))
 
-            # cover_policy="none" -> no cover generated or registered
-            unit_none = add_unit(
+            # 2. Explicit cover_policy="slide" opts in to rendering slide page 1 as cover
+            unit_slide = add_unit(
                 repo,
                 unit_id="02",
+                title="Explicit Slide Cover",
+                cover_policy="slide",
+                sources=[SourceSpec(type="pdf_slide", local_path=str(slide_a))],
+            )
+            res_slide = extract_unit_sources(repo, unit_slide.root)
+            self.assertTrue(unit_slide.cover_jpg.exists())
+            self.assertTrue(
+                any(f.get("source_type") == "slide_title_cover" and f.get("usage") == "title_page" for f in res_slide.figures)
+            )
+
+            # 3. cover_policy="none" -> no cover generated or registered
+            unit_none = add_unit(
+                repo,
+                unit_id="03",
                 title="No Cover",
                 cover_policy="none",
-                sources=[SourceSpec(type="pdf_slide", local_path=str(slide_pdf))],
+                sources=[SourceSpec(type="pdf_slide", local_path=str(slide_a))],
             )
             res_none = extract_unit_sources(repo, unit_none.root)
             self.assertFalse(unit_none.cover_jpg.exists())
             self.assertFalse(any(f.get("usage") == "title_page" for f in res_none.figures))
+
+            # 4. Video course + failed thumbnail fetch -> MUST NOT fall back to slide page 1!
+            unit_vid = add_unit(
+                repo,
+                unit_id="04",
+                title="Video Course Offline",
+                sources=[
+                    SourceSpec(type="pdf_slide", local_path=str(slide_a)),
+                    SourceSpec(type="video", url="https://www.youtube.com/watch?v=JuoVZkPBiKk"),
+                ],
+            )
+            with (
+                mock.patch("lecture_scribe.adapters.video.fetch_video_metadata", side_effect=RuntimeError("offline")),
+                mock.patch("lecture_scribe.adapters.video.download_cover", side_effect=RuntimeError("offline")),
+            ):
+                res_vid = extract_unit_sources(repo, unit_vid.root)
+            self.assertFalse(unit_vid.cover_jpg.exists())
+            self.assertTrue(any(u.get("type") == "video_thumbnail" for u in res_vid.unresolved_downloads))
 
 
 if __name__ == "__main__":

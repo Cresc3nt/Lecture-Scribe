@@ -10,7 +10,9 @@ Prepare a clean, verified evidence bundle before `lecture-writer` drafts `notes/
 ## Checklist
 1. **Cover Metadata & Cover Image (`unit.yaml` & `notes/figures/cover.jpg`)**:
    - Verify the actual instructor name and **actual lecture/teaching date** from the official syllabus/schedule/slides; write them to `unit.yaml` (`instructor`, `publish_date`). Only fall back to the Bilibili/YouTube video publish date when the actual lecture date cannot be found.
-   - Confirm `notes/figures/cover.jpg` matches the unit's `cover_policy` (default `auto`: video cover thumbnail first → page 1 of official slides if no video cover → omit cover if neither exists).
+   - Confirm `notes/figures/cover.jpg` matches the unit's `cover_policy` and cover appropriateness rules:
+     - **Video courses (YouTube / Bilibili)**: MUST use the official YouTube / Bilibili video cover thumbnail (`cover.jpg`), never an accidental slide-page-1 fallback.
+     - **Video-less courses (slides / papers only)**: Seriously evaluate whether any image genuinely belongs on the notes cover page. For paper-seminar courses where each lecture attaches paper presentation PPTs (such as CS 8803-LLM), the title slide of the first paper PPT is unsuitable as the overall lecture cover — omit the cover image (`cover_policy: none`, or default `auto` which omits slide covers on video-less units). Only opt into `cover_policy: slide` when a unified official course title slide clearly fits.
 2. **Figure Triage (`notes/figures/`)**:
    - Keep every distinct content-bearing visual (architectures, derivations, plots, tables, code traces, examples).
    - Drop title/transition slides, decorative stock images, and progressive-reveal intermediates (verify overlay clusters from `PdfSlideAdapter`).

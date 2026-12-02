@@ -91,9 +91,12 @@ class PdfSlideAdapter(SourceAdapter):
         clusters = detect_overlay_clusters(pages_info)
 
         # Collect text and paper references across all slides (critical for video-less M2 mode)
+        raw_prefix = str(spec.options.get("figure_prefix", "") or "").strip()
+        prefix = slugify(raw_prefix, max_len=24) if raw_prefix else ""
         for info in pages_info:
             if info.text.strip():
-                result.text_chunks.append(f"[Slide {info.page_number}]\n{info.text.strip()}")
+                slide_hdr = f"[{prefix} | Slide {info.page_number}]" if prefix else f"[Slide {info.page_number}]"
+                result.text_chunks.append(f"{slide_hdr}\n{info.text.strip()}")
             for ref in discover_paper_refs(info.text, info.links):
                 if ref not in result.discovered_papers:
                     result.discovered_papers.append(ref)
@@ -140,19 +143,20 @@ class PdfSlideAdapter(SourceAdapter):
         )
 
         unit_paths.figures_dir.mkdir(parents=True, exist_ok=True)
+        fname_stem = f"official_{prefix}_p" if prefix else "official_p"
         for page_num in range(1, page_count + 1):
             if page_num in selected_map:
                 section = selected_map[page_num]
                 crop_box = crops.get(str(page_num))
                 if render_mode == "png" or crop_box:
-                    fname = f"official_p{page_num:02d}.png"
+                    fname = f"{fname_stem}{page_num:02d}.png"
                     out = unit_paths.figures_dir / fname
                     crop_tuple = tuple(crop_box) if crop_box else None
                     render_page_png(pdf_path, page_num, out, dpi=dpi, crop=crop_tuple)
                     method = f"rendered at {dpi} dpi" + (f"; cropped {crop_box}" if crop_box else "")
                     src_type = "official_pdf_render"
                 else:
-                    fname = f"official_p{page_num:02d}.pdf"
+                    fname = f"{fname_stem}{page_num:02d}.pdf"
                     out = unit_paths.figures_dir / fname
                     extract_vector_page(pdf_path, page_num, out)
                     method = "lossless single-page vector PDF extraction"
