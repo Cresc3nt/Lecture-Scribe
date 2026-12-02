@@ -13,6 +13,7 @@ from lecture_scribe.adapters.video import (
     capture_manual_frame,
     download_audio_for_whisper,
     download_subtitles,
+    ensure_video_metadata_and_cover,
 )
 from lecture_scribe.gate.checker import check_unit
 from lecture_scribe.latex.assembler import assemble_unit_wrapper
@@ -51,6 +52,7 @@ def _cmd_init(args: argparse.Namespace) -> int:
         source_lang=args.source_lang,
         target_lang=args.target_lang,
         license_policy=args.license_policy,
+        cover_policy=args.cover_policy,
         instructors=instructors,
     )
     print(f"Initialized Lecture-Scribe course repo at: {root}")
@@ -85,7 +87,10 @@ def _cmd_add_unit(args: argparse.Namespace) -> int:
         title=args.title,
         slug=args.slug or "",
         instructor=args.instructor or "",
+        video_channel=args.channel or "",
         publish_date=args.date or "",
+        duration=args.duration or "",
+        cover_policy=args.cover_policy or "",
         tags=tags,
         sources=sources,
     )
@@ -98,7 +103,12 @@ def _cmd_add_unit(args: argparse.Namespace) -> int:
 def _cmd_extract(args: argparse.Namespace) -> int:
     course_root = find_course_root(Path(args.course) if args.course else None)
     unit_dir = resolve_unit_dir(course_root, args.unit)
-    res = extract_unit_sources(course_root, unit_dir, include_video=args.include_video)
+    res = extract_unit_sources(
+        course_root,
+        unit_dir,
+        include_video=args.include_video,
+        cover_policy=args.cover_policy,
+    )
 
     # Automatically synthesize Whisper initial_prompt when the unit has video
     paths = UnitPaths(unit_dir)
@@ -132,6 +142,16 @@ def _cmd_transcribe(args: argparse.Namespace) -> int:
     video_src = unit_cfg.video_source()
     source_lang = unit_cfg.source_lang or course_cfg.source_lang
     cookies = args.cookies_from_browser or (str(video_src.options.get("cookies_from_browser", "")) if video_src else "")
+    effective_cover_policy = unit_cfg.cover_policy or course_cfg.cover_policy or "auto"
+
+    if video_src and video_src.url:
+        ensure_video_metadata_and_cover(
+            unit_cfg,
+            paths,
+            video_src,
+            fetch_cover=(effective_cover_policy in ("auto", "video")),
+            cookies_from_browser=cookies,
+        )
 
     if not args.force_whisper and video_src and video_src.url:
         srt_path, mode = download_subtitles(
@@ -299,7 +319,12 @@ def _cmd_build(args: argparse.Namespace) -> int:
     ok_all = True
     for unit_dir in targets:
         if not args.no_assemble:
-            assemble_unit_wrapper(course_root, unit_dir, author=args.author)
+            assemble_unit_wrapper(
+                course_root,
+                unit_dir,
+                author=args.author,
+                cover_policy=args.cover_policy,
+            )
         res = compile_unit_pdf(unit_dir, passes=args.passes)
         status = "OK" if res.success else "FAIL"
         print(f"[{status}] {unit_dir.name}: pdf={res.pdf_path} issues={len(res.log_issues)}")
@@ -374,6 +399,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--source-lang", default="auto", help="Course language ISO code (e.g. en, zh, ja, de) or auto/mixed")
     p_init.add_argument("--target-lang", default="zh", help="Target notes language ISO code (e.g. zh, en, ja, de)")
     p_init.add_argument("--license-policy", choices=["self_contained", "rebuild_only"], default="self_contained")
+    p_init.add_argument(
+        "--cover-policy",
+        choices=["auto", "video", "slide", "none"],
+        default="auto",
+        help="Title page cover image policy: auto (video cover -> slide page 1 -> none), video, slide, or none",
+    )
     p_init.add_argument("--instructors", default="", help="Comma-separated instructor names")
     p_init.set_defaults(func=_cmd_init)
 
@@ -384,7 +415,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_add.add_argument("--title", required=True, help="Lecture title")
     p_add.add_argument("--slug", default="")
     p_add.add_argument("--instructor", default="")
-    p_add.add_argument("--date", default="", help="Locked publish date YYYY-MM-DD")
+    p_add.add_argument("--channel", default="", help="Video author/channel override for this lecture")
+    p_add.add_argument(
+        "--date",
+        default="",
+        help="Actual lecture date YYYY-MM-DD (preferred; falls back to Bilibili/YouTube publish date if omitted)",
+    )
+    p_add.add_argument("--duration", default="", help="Video duration (e.g. 01:19:22; auto-detected when video URL exists)")
+    p_add.add_argument(
+        "--cover-policy",
+        choices=["auto", "video", "slide", "none"],
+        default="",
+        help="Override course cover policy for this unit",
+    )
     p_add.add_argument("--tags", default="", help="Comma-separated profile tags (code_heavy,math_heavy)")
     p_add.add_argument("--pdf-slide", action="append", help="Official PDF slide URL or local path")
     p_add.add_argument("--executable-py", action="append", help="Executable Python lecture URL or local path")
@@ -396,13 +439,22 @@ def build_parser() -> argparse.ArgumentParser:
 
     # extract / rebuild
     for cmd_name, help_text in (
-        ("extract", "Fetch sources, detect slide overlays, extract figures, and index papers"),
+        ("extract", "Fetch sources, video cover/metadata, slide overlays, figures, and index papers"),
         ("rebuild", "Rebuild official figures from upstream sources (copyright-friendly mode)"),
     ):
         p_ext = sub.add_parser(cmd_name, help=help_text)
         p_ext.add_argument("--course")
         p_ext.add_argument("--unit", required=True, help="Unit ID or directory")
-        p_ext.add_argument("--include-video", action="store_true", help="Also run video adapter (cover/manual frames)")
+        p_ext.add_argument(
+            "--include-video",
+            action="store_true",
+            help="Also run full video download / manual_frames capture (lightweight metadata & cover are fetched automatically)",
+        )
+        p_ext.add_argument(
+            "--cover-policy",
+            choices=["auto", "video", "slide", "none"],
+            help="Override cover image policy (auto | video | slide | none)",
+        )
         p_ext.set_defaults(func=_cmd_extract)
 
     # transcribe
@@ -459,6 +511,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_bld.add_argument("--all", action="store_true", help="Build all units in the course")
     p_bld.add_argument("--passes", type=int, default=2)
     p_bld.add_argument("--author", default="Lecture-Scribe")
+    p_bld.add_argument(
+        "--cover-policy",
+        choices=["auto", "video", "slide", "none"],
+        help="Override cover image policy when assembling notes.tex (auto | video | slide | none)",
+    )
     p_bld.add_argument("--no-assemble", action="store_true")
     p_bld.add_argument("--sync-pdfs", action="store_true")
     p_bld.set_defaults(func=_cmd_build)

@@ -10,10 +10,18 @@ from lecture_scribe.adapters.executable_py import ExecutablePyAdapter
 from lecture_scribe.adapters.notebook import NotebookAdapter
 from lecture_scribe.adapters.paper import PaperAdapter
 from lecture_scribe.adapters.pdf_slide import PdfSlideAdapter
-from lecture_scribe.adapters.video import VideoAdapter
+from lecture_scribe.adapters.video import VideoAdapter, ensure_video_metadata_and_cover
 from lecture_scribe.adapters.web_doc import WebDocAdapter
+from lecture_scribe.pdf_backend import render_page_png
 from lecture_scribe.schema import CourseConfig, UnitConfig, UnitPaths
-from lecture_scribe.utils import read_json, sha256_file, write_json, write_text_utf8
+from lecture_scribe.utils import (
+    convert_image_for_latex,
+    read_json,
+    sha256_file,
+    to_posix,
+    write_json,
+    write_text_utf8,
+)
 
 
 ADAPTERS: dict[str, SourceAdapter] = {
@@ -33,17 +41,43 @@ def get_adapter(source_type: str) -> SourceAdapter:
     return ADAPTERS[source_type]
 
 
+def render_slide_first_page_cover(pdf_path: Path, unit_paths: UnitPaths, *, dpi: int = 200) -> Path | None:
+    """Render page 1 of a PDF slide deck into notes/figures/cover.jpg as a fallback cover."""
+    if not pdf_path.exists():
+        return None
+    tmp_png = unit_paths.audit_dir / "build" / "_slide_cover_p01.png"
+    tmp_png.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        render_page_png(pdf_path, 1, tmp_png, dpi=dpi)
+        return convert_image_for_latex(tmp_png, unit_paths.cover_jpg, target_format="JPEG")
+    except Exception:
+        return None
+    finally:
+        tmp_png.unlink(missing_ok=True)
+
+
 def extract_unit_sources(
     course_root: Path,
     unit_dir: Path,
     *,
     include_video: bool = False,
+    cover_policy: str | None = None,
 ) -> ExtractionResult:
-    """Run all configured source adapters for a unit and update manifests cleanly."""
+    """Run configured source adapters, sync video cover/metadata, and update manifests cleanly.
+
+    Cover policy resolution (effective = CLI override -> unit.yaml -> course.yaml -> "auto"):
+    - "auto": prefer video cover thumbnail; if unavailable, fall back to page 1 of official
+      PDF slides (if any); otherwise omit cover.
+    - "video": only use video cover thumbnail (never fall back to slides).
+    - "slide": use page 1 of official PDF slides as cover (when available).
+    - "none": do not generate or register a title-page cover image.
+    """
     course_cfg = CourseConfig.load(course_root / "course.yaml")
     paths = UnitPaths(unit_dir)
     unit_cfg = UnitConfig.load(paths.unit_yaml)
     paths.ensure_structure(include_media=unit_cfg.has_video)
+
+    effective_cover_policy = cover_policy or unit_cfg.cover_policy or course_cfg.cover_policy or "auto"
 
     # Preserve existing display_width customizations from previous figures/manifest.json
     previous_widths: dict[str, str] = {}
@@ -57,22 +91,82 @@ def extract_unit_sources(
 
     combined = ExtractionResult()
     for spec in unit_cfg.sources:
-        if spec.type == "video" and not include_video:
+        if spec.type == "video":
+            cookies = str(spec.options.get("cookies_from_browser", ""))
+            want_video_cover = effective_cover_policy in ("auto", "video")
+            if include_video:
+                # Full video adapter (includes optional download_video / manual_frames)
+                adapter = get_adapter("video")
+                part = adapter.extract(spec, paths)
+                combined.merge(part)
+                # Ensure metadata synced into unit.yaml without overwriting actual lecture date
+                ensure_video_metadata_and_cover(
+                    unit_cfg,
+                    paths,
+                    spec,
+                    fetch_cover=want_video_cover,
+                    cookies_from_browser=cookies,
+                )
+            else:
+                # Lightweight default: ALWAYS fetch video metadata & thumbnail cover without downloading MP4
+                _, cover_path = ensure_video_metadata_and_cover(
+                    unit_cfg,
+                    paths,
+                    spec,
+                    fetch_cover=want_video_cover,
+                    cookies_from_browser=cookies,
+                )
+                if want_video_cover and cover_path and cover_path.exists():
+                    combined.figures.append(
+                        {
+                            "path": "figures/cover.jpg",
+                            "source_type": "video_thumbnail",
+                            "source_url": spec.url,
+                            "usage": "title_page",
+                            "sha256": sha256_file(cover_path),
+                        }
+                    )
             continue
+
         adapter = get_adapter(spec.type)
         part = adapter.extract(spec, paths)
         combined.merge(part)
 
-    # Include cover.jpg if already present and not yet added
-    if paths.cover_jpg.exists() and not any(f.get("usage") == "title_page" for f in combined.figures):
-        combined.figures.append(
-            {
-                "path": "figures/cover.jpg",
-                "source_type": "title_cover",
-                "usage": "title_page",
-                "sha256": sha256_file(paths.cover_jpg),
-            }
+    # Flexible cover fallback: slide page 1 if no video cover (or when policy == "slide")
+    if effective_cover_policy == "none":
+        combined.figures = [f for f in combined.figures if f.get("usage") != "title_page"]
+    else:
+        need_slide_cover = (effective_cover_policy == "slide") or (
+            effective_cover_policy == "auto" and not paths.cover_jpg.exists()
         )
+        if need_slide_cover:
+            slide_entry = next((s for s in combined.source_entries if s.get("type") == "pdf_slide"), None)
+            if slide_entry:
+                slide_rel = Path(slide_entry["path"])
+                slide_pdf = slide_rel if slide_rel.is_absolute() else (paths.root / slide_rel)
+                rendered = render_slide_first_page_cover(slide_pdf, paths)
+                if rendered and rendered.exists():
+                    combined.figures = [f for f in combined.figures if f.get("usage") != "title_page"]
+                    combined.figures.append(
+                        {
+                            "path": "figures/cover.jpg",
+                            "source_type": "slide_title_cover",
+                            "source_pdf": to_posix(slide_rel),
+                            "usage": "title_page",
+                            "sha256": sha256_file(rendered),
+                        }
+                    )
+
+        # Include manually placed cover.jpg if already present and not yet registered
+        if paths.cover_jpg.exists() and not any(f.get("usage") == "title_page" for f in combined.figures):
+            combined.figures.append(
+                {
+                    "path": "figures/cover.jpg",
+                    "source_type": "title_cover",
+                    "usage": "title_page",
+                    "sha256": sha256_file(paths.cover_jpg),
+                }
+            )
 
     for fig in combined.figures:
         if fig["path"] in previous_widths and "display_width" not in fig:

@@ -16,6 +16,7 @@ import re
 LANG_CODE_RE = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
 SPECIAL_SOURCE_LANGS = {"auto", "mixed"}
 VALID_LICENSE_POLICIES = {"self_contained", "rebuild_only"}
+VALID_COVER_POLICIES = {"auto", "video", "slide", "none"}
 VALID_SOURCE_TYPES = {
     "pdf_slide",
     "executable_py",
@@ -87,6 +88,7 @@ class CourseConfig:
     source_lang: str = "en"
     target_lang: str = "zh"
     license_policy: str = "self_contained"
+    cover_policy: str = "auto"
     latex_template: str = ""
     latex_fontset: str = "fandol"
     instructors: list[str] = field(default_factory=list)
@@ -104,6 +106,8 @@ class CourseConfig:
             raise ValueError(f"Invalid target_lang: {self.target_lang!r} (use ISO code like zh/en/ja/de)")
         if self.license_policy not in VALID_LICENSE_POLICIES:
             raise ValueError(f"Invalid license_policy: {self.license_policy!r}")
+        if self.cover_policy not in VALID_COVER_POLICIES:
+            raise ValueError(f"Invalid cover_policy: {self.cover_policy!r}. Valid: {sorted(VALID_COVER_POLICIES)}")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -120,6 +124,7 @@ class CourseConfig:
                 "instructors": self.instructors,
             },
             "defaults": {
+                "cover_policy": self.cover_policy,
                 "latex_template": self.latex_template,
                 "latex_fontset": self.latex_fontset,
                 "quality_overrides": self.quality_overrides,
@@ -140,6 +145,7 @@ class CourseConfig:
             source_lang=str(c.get("source_lang", "en")),
             target_lang=str(c.get("target_lang", "zh")),
             license_policy=str(c.get("license_policy", "self_contained")),
+            cover_policy=str(d.get("cover_policy", "auto") or "auto"),
             latex_template=str(d.get("latex_template", "")),
             latex_fontset=str(d.get("latex_fontset", "fandol")),
             instructors=list(c.get("instructors", []) or []),
@@ -167,14 +173,20 @@ class UnitConfig:
     title: str
     instructor: str = ""
     instructor_evidence: str = ""
+    video_channel: str = ""
     publish_date: str = ""
     duration: str = ""
+    cover_policy: str = ""
     source_lang: str = ""
     target_lang: str = ""
     tags: list[str] = field(default_factory=list)
     required_sections: list[str] = field(default_factory=list)
     sources: list[SourceSpec] = field(default_factory=list)
     quality_overrides: dict[str, Any] = field(default_factory=dict)
+
+    def validate(self) -> None:
+        if self.cover_policy and self.cover_policy not in VALID_COVER_POLICIES:
+            raise ValueError(f"Invalid cover_policy: {self.cover_policy!r}. Valid: {sorted(VALID_COVER_POLICIES)}")
 
     @property
     def has_video(self) -> bool:
@@ -188,13 +200,14 @@ class UnitConfig:
         return next((s for s in self.sources if s.type == "video"), None)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "schema_version": 1,
             "id": self.id,
             "slug": self.slug,
             "title": self.title,
             "instructor": self.instructor,
             "instructor_evidence": self.instructor_evidence,
+            "video_channel": self.video_channel,
             "publish_date": self.publish_date,
             "duration": self.duration,
             "source_lang": self.source_lang,
@@ -204,18 +217,23 @@ class UnitConfig:
             "sources": [s.to_dict() for s in self.sources],
             "quality_overrides": self.quality_overrides,
         }
+        if self.cover_policy:
+            out["cover_policy"] = self.cover_policy
+        return out
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> UnitConfig:
         sources = [SourceSpec.from_dict(item) for item in (data.get("sources", []) or [])]
-        return cls(
+        cfg = cls(
             id=str(data["id"]),
             slug=str(data["slug"]),
             title=str(data["title"]),
             instructor=str(data.get("instructor", "")),
             instructor_evidence=str(data.get("instructor_evidence", "")),
+            video_channel=str(data.get("video_channel", "")),
             publish_date=str(data.get("publish_date", "")),
             duration=str(data.get("duration", "")),
+            cover_policy=str(data.get("cover_policy", "")),
             source_lang=str(data.get("source_lang", "")),
             target_lang=str(data.get("target_lang", "")),
             tags=list(data.get("tags", []) or []),
@@ -223,8 +241,11 @@ class UnitConfig:
             sources=sources,
             quality_overrides=dict(data.get("quality_overrides", {}) or {}),
         )
+        cfg.validate()
+        return cfg
 
     def save(self, path: Path) -> Path:
+        self.validate()
         text = yaml.safe_dump(self.to_dict(), sort_keys=False, allow_unicode=True, width=100)
         return write_text_utf8(path, text)
 

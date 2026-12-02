@@ -12,8 +12,9 @@ from PIL import Image
 from lecture_scribe.gate.checker import check_unit
 from lecture_scribe.latex.assembler import assemble_unit_wrapper
 from lecture_scribe.latex.compiler import compile_unit_pdf
+from lecture_scribe.pdf_backend import extract_full_text
 from lecture_scribe.schema import SourceSpec
-from lecture_scribe.utils import sha256_file, write_json, write_text_utf8
+from lecture_scribe.utils import read_text_utf8, sha256_file, write_json, write_text_utf8
 from lecture_scribe.workspace import add_unit, init_course_repo
 
 
@@ -274,6 +275,82 @@ Raft trades minimal theoretical freedom for a clear decomposition of consensus i
             self.assertTrue(unit.pdf.exists())
             gate = check_unit(repo, unit.root, check_pdf=True)
             self.assertTrue(gate.passed, f"English gate failed: {gate.errors}")
+
+    def test_cover_page_strict_five_fields_and_omission_rules(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = init_course_repo(
+                root / "zh-cover",
+                course_id="zh-cover",
+                title="大模型系统课程",
+                course_url="https://example.edu/must-not-show-on-cover",
+                source_lang="en",
+                target_lang="zh",
+            )
+            # 1. Partial metadata (only instructor + actual lecture date, NO video)
+            unit_partial = add_unit(
+                repo,
+                unit_id="01",
+                title="无视频讲义测试",
+                instructor="Percy Liang",
+                publish_date="2026-04-14",
+            )
+            write_text_utf8(unit_partial.content_tex, "\\section{正文}\\label{sec:body}\n内容测试。\n")
+            wrapper_path = assemble_unit_wrapper(repo, unit_partial.root)
+            wrapper_tex = read_text_utf8(wrapper_path)
+            self.assertNotIn("课程官网", wrapper_tex)
+            self.assertNotIn("must-not-show-on-cover", wrapper_tex)
+            self.assertIn(r"\textbf{授课人}", wrapper_tex)
+            self.assertIn(r"\textbf{视频作者/频道}", wrapper_tex)
+            self.assertIn(r"\textbf{发布日期}", wrapper_tex)
+            self.assertIn(r"\textbf{视频时长}", wrapper_tex)
+            self.assertIn(r"\textbf{视频链接}", wrapper_tex)
+            self.assertIn(r"\newcommand{\videopublishdate}{2026-04-14}", wrapper_tex)
+            comp = compile_unit_pdf(unit_partial.root, passes=1)
+            self.assertTrue(comp.success, comp.stderr_tail)
+            pdf_text = extract_full_text(unit_partial.pdf)
+            self.assertIn("授课人", pdf_text)
+            self.assertIn("Percy Liang", pdf_text)
+            self.assertIn("发布日期", pdf_text)
+            self.assertIn("2026-04-14", pdf_text)
+            self.assertNotIn("视频作者/频道", pdf_text)
+            self.assertNotIn("视频时长", pdf_text)
+            self.assertNotIn("视频链接", pdf_text)
+            self.assertNotIn("课程官网", pdf_text)
+
+            # 2. Full video metadata with special LaTeX chars in channel + cover_policy=none override
+            unit_video = add_unit(
+                repo,
+                unit_id="02",
+                title="B站 & YouTube 封面测试",
+                instructor="Tatsu Hashimoto",
+                video_channel="AI_Lab & Research 100%",
+                publish_date="2026-04-15",
+                duration="01:19:22",
+                sources=[SourceSpec(type="video", url="https://www.bilibili.com/video/BV1xx411c7mD/")],
+            )
+            Image.new("RGB", (320, 180), (40, 80, 140)).save(unit_video.cover_jpg, format="JPEG")
+            write_text_utf8(unit_video.content_tex, "\\section{正文}\\label{sec:body}\n内容测试。\n")
+
+            w_with_cover = read_text_utf8(assemble_unit_wrapper(repo, unit_video.root))
+            self.assertIn(r"\newcommand{\videocoverpath}{figures/cover.jpg}", w_with_cover)
+            self.assertIn(r"AI\_Lab \& Research 100\%", w_with_cover)
+            comp_v = compile_unit_pdf(unit_video.root, passes=1)
+            self.assertTrue(comp_v.success, comp_v.stderr_tail)
+            pdf_v_text = extract_full_text(unit_video.pdf)
+            for label in ("授课人", "视频作者/频道", "发布日期", "视频时长", "视频链接"):
+                self.assertIn(label, pdf_v_text)
+
+            w_no_cover = read_text_utf8(assemble_unit_wrapper(repo, unit_video.root, cover_policy="none"))
+            self.assertIn(r"\newcommand{\videocoverpath}{}", w_no_cover)
+
+            # 3. All five metadata fields absent -> omit metadata box entirely
+            unit_empty = add_unit(repo, unit_id="03", title="无元信息讲义")
+            write_text_utf8(unit_empty.content_tex, "\\section{正文}\\label{sec:body}\n内容测试。\n")
+            w_empty = read_text_utf8(assemble_unit_wrapper(repo, unit_empty.root))
+            self.assertIn(r"\newcommand{\showcovermeta}{}", w_empty)
+            comp_e = compile_unit_pdf(unit_empty.root, passes=1)
+            self.assertTrue(comp_e.success, comp_e.stderr_tail)
 
 
 if __name__ == "__main__":

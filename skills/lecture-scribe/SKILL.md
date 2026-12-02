@@ -43,11 +43,14 @@ Every lecture unit lives under `units/<id>_<slug>/` with strict separation:
      --date 2026-04-14 --tags code_heavy,math_heavy --pdf-slide <url-or-path> --video <optional-url>
    ```
 
-### Phase 1: Source Acquisition & Figure Extraction
+### Phase 1: Source Acquisition, Cover Image & Metadata
 Run deterministic source extraction:
 ```bash
 lscribe extract --unit 01
 ```
+- **Cover page metadata (strictly 5 fields max)**: The PDF title-page info box ONLY renders **授课人 / Instructor**, **视频作者/频道 / Video Author / Channel**, **发布日期 / Publish Date**, **视频时长 / Video Duration**, and **视频链接 / Video Link**. Any unavailable field is omitted cleanly.
+- **Publish date rule**: Always record the **actual lecture / teaching date** from the official course schedule or slides in `unit.yaml` (`publish_date` / `--date`). Only when the actual lecture date cannot be found should you fall back to the Bilibili or YouTube video publish date (which `lscribe extract` / `lscribe transcribe` auto-backfills when `publish_date` is blank).
+- **Cover image policy (`--cover-policy auto|video|slide|none`, default `auto`)**: When a video URL is present, `lscribe extract` and `lscribe transcribe` automatically fetch the video cover thumbnail (YouTube / Bilibili / generic) into `notes/figures/cover.jpg` and backfill missing `video_channel` / `duration` / fallback `publish_date`. When no video cover is available, `auto` flexibly falls back to page 1 of official PDF/PPT slides (if present) or omits the cover image cleanly (`--cover-policy none` disables cover images altogether).
 - PDF slides are automatically analyzed for progressive-reveal (Beamer/Keynote overlay) clusters so only final populated slides are recommended.
 - Links and arXiv/DOI citations inside slides/notebooks/HTML are automatically indexed to `sources/readings/discovered_papers.json`.
 - For **video-less frontier lectures (M2 mode)**: add key syllabus readings and slide-cited core papers to `unit.yaml` (`type: paper`) and re-run `lscribe extract --unit 01` so derivations and quantitative results are grounded directly in primary papers rather than model memory.

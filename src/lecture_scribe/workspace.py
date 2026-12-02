@@ -95,6 +95,7 @@ def init_course_repo(
     source_lang: str = "en",
     target_lang: str = "zh",
     license_policy: str = "self_contained",
+    cover_policy: str = "auto",
     instructors: list[str] | None = None,
 ) -> Path:
     """Initialize a clean Lecture-Scribe course repository."""
@@ -111,6 +112,7 @@ def init_course_repo(
         source_lang=source_lang,
         target_lang=target_lang,
         license_policy=license_policy,
+        cover_policy=cover_policy,
         instructors=instructors or [],
     )
     cfg.save(root / "course.yaml")
@@ -152,7 +154,10 @@ def add_unit(
     title: str,
     slug: str = "",
     instructor: str = "",
+    video_channel: str = "",
     publish_date: str = "",
+    duration: str = "",
+    cover_policy: str = "",
     tags: list[str] | None = None,
     sources: list[SourceSpec] | None = None,
 ) -> UnitPaths:
@@ -169,7 +174,10 @@ def add_unit(
         slug=norm_slug,
         title=title,
         instructor=resolved_instructor,
+        video_channel=video_channel,
         publish_date=publish_date,
+        duration=duration,
+        cover_policy=cover_policy,
         source_lang=course_cfg.source_lang,
         target_lang=course_cfg.target_lang,
         tags=tags or [],

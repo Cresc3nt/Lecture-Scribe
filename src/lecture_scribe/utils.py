@@ -167,16 +167,40 @@ def convert_image_for_latex(
     return out
 
 
+def escape_latex_text(text: str) -> str:
+    """Escape unescaped LaTeX special characters (&, %, #, _) in plain metadata strings."""
+    if not text:
+        return ""
+    return re.sub(r"(?<!\\)([&%#_])", r"\\\1", text)
+
+
 def prepare_cover_image(search_dir: Path, output_path: Path) -> Path | None:
-    """Locate cover.{jpg,jpeg,png,webp,avif} in search_dir and normalize to JPEG for XeLaTeX."""
-    for ext in ("jpg", "jpeg", "png", "webp", "avif"):
-        candidate = search_dir / f"cover.{ext}"
-        if candidate.exists():
+    """Locate cover*.{jpg,jpeg,png,webp,avif} in search_dir and normalize to JPEG for XeLaTeX."""
+    exts = ("jpg", "jpeg", "png", "webp", "avif")
+    candidates: list[Path] = []
+    for ext in exts:
+        exact = search_dir / f"cover.{ext}"
+        if exact.exists():
+            candidates.append(exact)
+    for ext in exts:
+        for match in sorted(search_dir.glob(f"cover*.{ext}")):
+            if match not in candidates:
+                candidates.append(match)
+
+    for candidate in candidates:
+        ext = candidate.suffix.lower().lstrip(".")
+        try:
             if candidate.resolve() == output_path.resolve() and ext in ("jpg", "jpeg"):
+                with Image.open(candidate) as img:
+                    img.verify()
                 return output_path
             if ext in ("jpg", "jpeg"):
+                with Image.open(candidate) as img:
+                    img.verify()
                 output_path.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(candidate, output_path)
                 return output_path
             return convert_image_for_latex(candidate, output_path, target_format="JPEG")
+        except Exception:
+            continue
     return None

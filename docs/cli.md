@@ -31,9 +31,9 @@ lscribe gate --unit 01 --verify-citations --render-review-pages
 
 | Command | Description |
 | :--- | :--- |
-| `lscribe init <dir>` | Create `course.yaml`, `glossary.json`, `.gitignore`, and `units/` |
-| `lscribe add-unit` | Add a new lecture unit with 4-layer isolation (`media/` created only when `--video` is set) |
-| `lscribe extract` | Run multimodal source adapters, collapse slide overlays, compute SHA-256 manifests, discover papers |
+| `lscribe init <dir>` | Create `course.yaml`, `glossary.json`, `.gitignore`, and `units/` (supports `--cover-policy auto\|video\|slide\|none`) |
+| `lscribe add-unit` | Add a new lecture unit with 4-layer isolation (`--date` prefers actual lecture date; `media/` created only when `--video` is set) |
+| `lscribe extract` | Run multimodal source adapters, fetch video cover & metadata (or slide page 1 fallback), collapse overlays, compute SHA-256 manifests, discover papers |
 | `lscribe rebuild` | Reproduce official figures from upstream sources (`rebuild_only` copyright mode) |
 | `lscribe transcribe` | Fetch CC/auto subtitles or transcribe locally via hardware-adaptive OpenAI-Whisper |
 | `lscribe correct-subs` | Run course glossary replacement (`--stage glossary`) and/or pluggable LLM correction (`--stage llm`) |

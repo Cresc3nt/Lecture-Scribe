@@ -67,13 +67,13 @@
 \newcommand{\noteauthors}{@@NOTEAUTHORS@@}
 \newcommand{\noteinstructor}{@@NOTEINSTRUCTOR@@}
 \newcommand{\notedate}{@@NOTEDATE@@}
-\newcommand{\courseurl}{@@COURSEURL@@}
 \newcommand{\videochannel}{@@VIDEOCHANNEL@@}
 \newcommand{\videopublishdate}{@@VIDEOPUBLISHDATE@@}
 \newcommand{\videoduration}{@@VIDEODURATION@@}
 \newcommand{\videourl}{@@VIDEOURL@@}
 \newcommand{\videolinklabel}{@@VIDEOLINKLABEL@@}
 \newcommand{\videocoverpath}{@@VIDEOCOVERPATH@@}
+\newcommand{\showcovermeta}{@@SHOWCOVERMETA@@}
 
 \begin{document}
 
@@ -87,8 +87,10 @@
 \vspace{0.35cm}
 {\large \notesubtitle\par}
 }
+\ifdefempty{\noteauthors}{}{
 \vspace{0.5cm}
 {\large \noteauthors\par}
+}
 \ifdefempty{\notedate}{}{
 \vspace{0.25cm}
 {\large \notedate\par}
@@ -100,14 +102,15 @@
 }
 
 \vfill
+\ifdefempty{\showcovermeta}{}{
 \begin{tcolorbox}[width=0.92\textwidth, colback=black!2!white, colframe=black!60, sharp corners]
 \ifdefempty{\noteinstructor}{}{\textbf{授课人}：\noteinstructor\par}
-\ifdefempty{\courseurl}{}{\textbf{课程官网}：\href{\courseurl}{\nolinkurl{\courseurl}}\par}
-\ifdefempty{\videochannel}{}{\textbf{发布渠道}：\videochannel\par}
+\ifdefempty{\videochannel}{}{\textbf{视频作者/频道}：\videochannel\par}
 \ifdefempty{\videopublishdate}{}{\textbf{发布日期}：\videopublishdate\par}
-\ifdefempty{\videoduration}{}{\textbf{课程时长}：\videoduration\par}
-\ifdefempty{\videourl}{}{\textbf{课程录像}：\href{\videourl}{\videolinklabel}\par}
+\ifdefempty{\videoduration}{}{\textbf{视频时长}：\videoduration\par}
+\ifdefempty{\videourl}{}{\textbf{视频链接}：\href{\videourl}{\videolinklabel}\par}
 \end{tcolorbox}
+}
 \end{titlepage}
 
 \tableofcontents

@@ -13,7 +13,7 @@ from lecture_scribe.latex.compiler import parse_latex_log_issues
 from lecture_scribe.media.transcript import count_effective_units
 from lecture_scribe.pdf_backend import extract_full_text, get_page_count, render_page_png
 from lecture_scribe.schema import CourseConfig, UnitConfig, UnitPaths
-from lecture_scribe.utils import read_json, read_text_utf8, sha256_file, write_json
+from lecture_scribe.utils import escape_latex_text, read_json, read_text_utf8, sha256_file, write_json
 
 
 PROHIBITED_TOKENS_COMMON = (
@@ -203,7 +203,7 @@ def check_unit(
     if r"\input{content.tex}" not in wrapper:
         errors.append("notes/notes.tex does not \\input{content.tex}")
 
-    if unit_cfg.instructor and unit_cfg.instructor not in wrapper:
+    if unit_cfg.instructor and unit_cfg.instructor not in wrapper and escape_latex_text(unit_cfg.instructor) not in wrapper:
         errors.append(f"Instructor {unit_cfg.instructor!r} from unit.yaml missing in notes/notes.tex")
 
     body_no_code = strip_listings(body)
@@ -235,7 +235,8 @@ def check_unit(
 
     instr_assets = [
         item for item in manifest.get("figures", [])
-        if item.get("usage") != "title_page" and item.get("source_type") not in ("video_thumbnail", "title_cover")
+        if item.get("usage") != "title_page"
+        and item.get("source_type") not in ("video_thumbnail", "title_cover", "slide_title_cover")
     ]
     lecturefigs = extract_lecturefigs(body)
     fig_names = [f[1] for f in lecturefigs]

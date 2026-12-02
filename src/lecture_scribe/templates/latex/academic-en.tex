@@ -66,13 +66,13 @@
 \newcommand{\noteauthors}{@@NOTEAUTHORS@@}
 \newcommand{\noteinstructor}{@@NOTEINSTRUCTOR@@}
 \newcommand{\notedate}{@@NOTEDATE@@}
-\newcommand{\courseurl}{@@COURSEURL@@}
 \newcommand{\videochannel}{@@VIDEOCHANNEL@@}
 \newcommand{\videopublishdate}{@@VIDEOPUBLISHDATE@@}
 \newcommand{\videoduration}{@@VIDEODURATION@@}
 \newcommand{\videourl}{@@VIDEOURL@@}
 \newcommand{\videolinklabel}{@@VIDEOLINKLABEL@@}
 \newcommand{\videocoverpath}{@@VIDEOCOVERPATH@@}
+\newcommand{\showcovermeta}{@@SHOWCOVERMETA@@}
 
 \begin{document}
 
@@ -86,8 +86,10 @@
 \vspace{0.35cm}
 {\large \notesubtitle\par}
 }
+\ifdefempty{\noteauthors}{}{
 \vspace{0.5cm}
 {\large \noteauthors\par}
+}
 \ifdefempty{\notedate}{}{
 \vspace{0.25cm}
 {\large \notedate\par}
@@ -99,14 +101,15 @@
 }
 
 \vfill
+\ifdefempty{\showcovermeta}{}{
 \begin{tcolorbox}[width=0.92\textwidth, colback=black!2!white, colframe=black!60, sharp corners]
 \ifdefempty{\noteinstructor}{}{\textbf{Instructor}: \noteinstructor\par}
-\ifdefempty{\courseurl}{}{\textbf{Course Website}: \href{\courseurl}{\nolinkurl{\courseurl}}\par}
-\ifdefempty{\videochannel}{}{\textbf{Channel / Source}: \videochannel\par}
-\ifdefempty{\videopublishdate}{}{\textbf{Published}: \videopublishdate\par}
-\ifdefempty{\videoduration}{}{\textbf{Duration}: \videoduration\par}
-\ifdefempty{\videourl}{}{\textbf{Recording}: \href{\videourl}{\videolinklabel}\par}
+\ifdefempty{\videochannel}{}{\textbf{Video Author / Channel}: \videochannel\par}
+\ifdefempty{\videopublishdate}{}{\textbf{Publish Date}: \videopublishdate\par}
+\ifdefempty{\videoduration}{}{\textbf{Video Duration}: \videoduration\par}
+\ifdefempty{\videourl}{}{\textbf{Video Link}: \href{\videourl}{\videolinklabel}\par}
 \end{tcolorbox}
+}
 \end{titlepage}
 
 \tableofcontents
