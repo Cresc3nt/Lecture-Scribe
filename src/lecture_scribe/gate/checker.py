@@ -1,4 +1,4 @@
-"""Declarative, cross-language, video-optional quality gate engine for lecture-scribe."""
+"""Declarative, cross-language, video-optional quality gate engine for Lecture-Scribe."""
 
 from __future__ import annotations
 
@@ -177,7 +177,7 @@ def check_unit(
     verify_citations: bool = False,
     render_review_pages: bool = False,
 ) -> GateResult:
-    """Run the declarative quality gate on a 4-layer lecture-scribe unit."""
+    """Run the declarative quality gate on a 4-layer Lecture-Scribe unit."""
     course_cfg = CourseConfig.load(course_root / "course.yaml")
     paths = UnitPaths(unit_dir)
     unit_cfg = UnitConfig.load(paths.unit_yaml)

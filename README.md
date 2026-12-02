@@ -1,10 +1,10 @@
-# lecture-scribe
+# Lecture-Scribe
 
 **English** | [中文文档](README_zh.md)
 
 **Turn open frontier CS courses into structured, textbook-grade LaTeX / PDF scribe notes.**
 
-`lecture-scribe` is an AI Agent plugin and lightweight CLI workflow that helps you follow open computer science courses — live or archived, with or without recordings, in any language — and build clean study notes you can actually revisit.
+`Lecture-Scribe` is an AI Agent plugin and lightweight CLI workflow that helps you follow open computer science courses — live or archived, with or without recordings, in any language — and build clean study notes you can actually revisit.
 
 ---
 
@@ -19,15 +19,15 @@
 
 ## Recommended Usage (With an AI Agent)
 
-The easiest way to use `lecture-scribe` is inside a coding agent such as **Antigravity**, **Claude Code**, **Codex**, or **Cursor**.
+The easiest way to use `Lecture-Scribe` is inside a coding agent such as **Antigravity**, **Claude Code**, **Codex**, or **Cursor**.
 
 1. Install the Python package (below).
 2. Load this repository as a **Plugin** (Antigravity / Claude Code) or copy `skills/lecture-scribe/` into your agent's skills directory (Codex / Cursor).
 3. Send your agent a course or lecture link and tell it what you want:
 
-> *"Use lecture-scribe to organize this lecture into Chinese LaTeX/PDF notes."*
+> *"Use Lecture-Scribe to organize this lecture into Chinese LaTeX/PDF notes."*
 >
-> *"This frontier course doesn't post videos — use lecture-scribe to turn its slides and syllabus readings into complete English scribe notes."*
+> *"This frontier course doesn't post videos — use Lecture-Scribe to turn its slides and syllabus readings into complete English scribe notes."*
 >
 > *"Lecture 05 just came out. Add it to this course repo, build `notes.pdf`, and run the independent critic review."*
 
@@ -59,11 +59,11 @@ Platform setup guides:
 - **macOS**: [docs/setup/macos.md](docs/setup/macos.md)
 - **Linux**: [docs/setup/linux.md](docs/setup/linux.md)
 
-Then install `lecture-scribe`:
+Then install `Lecture-Scribe`:
 
 ```bash
-git clone https://github.com/Cresc3nt/lecture-scribe.git
-cd lecture-scribe
+git clone https://github.com/Cresc3nt/Lecture-Scribe.git
+cd Lecture-Scribe
 
 # Core install (works for all non-video courses)
 pip install -e .

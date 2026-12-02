@@ -170,7 +170,7 @@ def transcribe_audio_whisper(
         # Fallback to `whisper` CLI if installed in another PATH tool
         if not shutil.which("whisper"):
             raise RuntimeError(
-                'openai-whisper is not installed. Run: pip install "lecture-scribe[media]"'
+                'openai-whisper is not installed. Run: pip install "Lecture-Scribe[media]"'
             )
         cmd = [
             "whisper",

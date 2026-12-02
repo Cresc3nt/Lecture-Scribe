@@ -24,7 +24,7 @@ def detect_platform(url: str) -> str:
 
 def _ytdlp_base_cmd(cookies_from_browser: str = "") -> list[str]:
     if not shutil.which("yt-dlp"):
-        raise RuntimeError('yt-dlp not found. Install media extras: pip install "lecture-scribe[media]"')
+        raise RuntimeError('yt-dlp not found. Install media extras: pip install "Lecture-Scribe[media]"')
     cmd = ["yt-dlp"]
     if cookies_from_browser:
         cmd.extend(["--cookies-from-browser", cookies_from_browser])

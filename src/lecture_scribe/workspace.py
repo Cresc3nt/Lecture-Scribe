@@ -42,7 +42,7 @@ STARTER_CONTENT_ZH = r"""% =====================================================
 \section{核心主题与背景}\label{sec:overview}
 % ============================================================
 
-在此撰写本讲正文。遵循《lecture-scribe》写作规范：直接陈述核心机制、推导与实验条件，将公式符号解释紧跟独立公式之后，避免框内插图与连续堆图。
+在此撰写本讲正文。遵循《Lecture-Scribe》写作规范：直接陈述核心机制、推导与实验条件，将公式符号解释紧跟独立公式之后，避免框内插图与连续堆图。
 
 \subsection{本章小结}
 
@@ -59,7 +59,7 @@ STARTER_CONTENT_EN = r"""% =====================================================
 \section{Core Concepts and Motivation}\label{sec:overview}
 % ============================================================
 
-Write the lecture body here following the lecture-scribe guidelines: develop mechanisms,
+Write the lecture body here following the Lecture-Scribe guidelines: develop mechanisms,
 assumptions, derivations, and empirical results directly, define symbols immediately after
 display equations, and avoid figures inside boxes or consecutive figure dumps.
 
@@ -97,7 +97,7 @@ def init_course_repo(
     license_policy: str = "self_contained",
     instructors: list[str] | None = None,
 ) -> Path:
-    """Initialize a clean lecture-scribe course repository."""
+    """Initialize a clean Lecture-Scribe course repository."""
     root = target_dir.resolve()
     root.mkdir(parents=True, exist_ok=True)
     (root / "units").mkdir(exist_ok=True)
@@ -133,7 +133,7 @@ def init_course_repo(
     if not readme_path.exists():
         readme = (
             f"# {title}\n\n"
-            f"Lecture scribe notes powered by `lecture-scribe` (`lscribe`).\n\n"
+            f"Lecture scribe notes powered by `Lecture-Scribe` (`lscribe`).\n\n"
             f"- Source language: `{source_lang}`\n"
             f"- Target note language: `{target_lang}`\n"
             f"- License policy: `{license_policy}`\n"

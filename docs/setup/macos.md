@@ -1,4 +1,4 @@
-# macOS Setup Guide (`lecture-scribe`)
+# macOS Setup Guide (`Lecture-Scribe`)
 
 English | [中文版](macos_zh.md)
 
@@ -39,7 +39,7 @@ brew install ffmpeg
 
 ---
 
-## 2. Install `lecture-scribe`
+## 2. Install `Lecture-Scribe`
 
 ### Core Install (Lightweight)
 ```bash

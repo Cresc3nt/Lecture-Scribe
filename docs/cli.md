@@ -1,4 +1,4 @@
-# CLI Reference (`lscribe` / `lecture-scribe`)
+# Lecture-Scribe CLI Reference (`lscribe` / `lecture-scribe`)
 
 ## Typical Course Workflow
 

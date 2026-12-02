@@ -1,6 +1,6 @@
 # Copyright Compliance & Reproducible Rebuild Mode
 
-`lecture-scribe` cleanly separates **open-source tooling** (MIT) from **course content licensing**:
+`Lecture-Scribe` cleanly separates **open-source tooling** (MIT) from **course content licensing**:
 
 1. **`self_contained`** (for CC-BY, MIT, or openly licensed course assets):
    - Extracted official figures in `units/*/notes/figures/` and compiled `notes.pdf` can be committed directly to the course repository.

@@ -1,8 +1,8 @@
-# Windows Setup Guide (`lecture-scribe`)
+# Windows Setup Guide (`Lecture-Scribe`)
 
 English | [中文版](windows_zh.md)
 
-`lecture-scribe` is 100% pure Python (using `PyMuPDF` and `Pillow` pre-built wheels), so you do **not** need Bash, Poppler, ImageMagick, or `curl` binaries on Windows 10/11.
+`Lecture-Scribe` is 100% pure Python (using `PyMuPDF` and `Pillow` pre-built wheels), so you do **not** need Bash, Poppler, ImageMagick, or `curl` binaries on Windows 10/11.
 
 Only two system tools are required for core LaTeX notes (and `ffmpeg` only if you transcribe lecture videos).
 
@@ -52,14 +52,14 @@ winget install --id=Gyan.FFmpeg -e
 
 ---
 
-## 2. Install `lecture-scribe`
+## 2. Install `Lecture-Scribe`
 
 ### Core Install (Slides / Notebooks / Web Docs / Papers — Lightweight)
 ```powershell
 uv venv .venv --python 3.12
 .\.venv\Scripts\Activate.ps1
 uv pip install -e .
-# Or after PyPI release: uv pip install lecture-scribe
+# Or after PyPI release: uv pip install Lecture-Scribe
 ```
 
 ### Full Media Install (Adds `yt-dlp`, `openai-whisper`, and PyTorch)

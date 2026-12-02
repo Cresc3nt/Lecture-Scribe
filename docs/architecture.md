@@ -1,6 +1,6 @@
-# Architecture & Four-Layer Isolation (`lecture-scribe`)
+# Architecture & Four-Layer Isolation (`Lecture-Scribe`)
 
-`lecture-scribe` splits note production into two decoupled layers:
+`Lecture-Scribe` splits note production into two decoupled layers:
 
 1. **Deterministic Core Engine (`src/lecture_scribe/`)**: Pure Python, cross-platform CLI (`lscribe`) handling source acquisition, slide overlay detection, hardware-adaptive OpenAI-Whisper, 3-layer subtitle correction, bilingual LaTeX assembly, isolated XeLaTeX compilation, and declarative quality gates.
 2. **Cross-Agent Protocol (`skills/`)**: Standard `SKILL.md` and Curator / Writer / Critic role contracts compatible with Claude Code, Antigravity, Codex, Cursor, or human authors.

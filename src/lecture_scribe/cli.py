@@ -1,4 +1,4 @@
-"""Unified cross-platform CLI entrypoint (`lscribe` / `lecture-scribe`)."""
+"""Unified cross-platform CLI entrypoint (`lscribe` / `lecture-scribe`) for Lecture-Scribe."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def _cmd_init(args: argparse.Namespace) -> int:
         license_policy=args.license_policy,
         instructors=instructors,
     )
-    print(f"Initialized lecture-scribe course repo at: {root}")
+    print(f"Initialized Lecture-Scribe course repo at: {root}")
     return 0
 
 
@@ -358,9 +358,9 @@ def _cmd_sync_pdfs(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="lscribe",
-        description="lecture-scribe: Cross-platform, evidence-first LaTeX lecture notes engine.",
+        description="Lecture-Scribe: Cross-platform, evidence-first LaTeX lecture notes engine.",
     )
-    parser.add_argument("--version", action="version", version=f"lecture-scribe {__version__}")
+    parser.add_argument("--version", action="version", version=f"Lecture-Scribe {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     # init
@@ -458,7 +458,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bld.add_argument("--unit", help="Single unit ID or path")
     p_bld.add_argument("--all", action="store_true", help="Build all units in the course")
     p_bld.add_argument("--passes", type=int, default=2)
-    p_bld.add_argument("--author", default="lecture-scribe")
+    p_bld.add_argument("--author", default="Lecture-Scribe")
     p_bld.add_argument("--no-assemble", action="store_true")
     p_bld.add_argument("--sync-pdfs", action="store_true")
     p_bld.set_defaults(func=_cmd_build)

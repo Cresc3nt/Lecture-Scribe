@@ -19,7 +19,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             texlive-xetex texlive-lang-chinese texlive-latex-extra \
             texlive-science fonts-fandol
-      - name: Install lecture-scribe
-        run: pip install lecture-scribe
+      - name: Install Lecture-Scribe
+        run: pip install Lecture-Scribe
       - name: Run quality gate
         run: lscribe gate --all

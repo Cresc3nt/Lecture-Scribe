@@ -1,8 +1,8 @@
-# Windows 环境配置教程（`lecture-scribe`）
+# Windows 环境配置教程（`Lecture-Scribe`）
 
 [English](windows.md) | 中文版
 
-`lecture-scribe` 核心引擎为 100% 纯 Python 实现（底层采用 `PyMuPDF` 与 `Pillow` 预编译包），因此在 Windows 10/11 上**完全不需要**安装 Bash、Poppler、ImageMagick 或 `curl`。
+`Lecture-Scribe` 核心引擎为 100% 纯 Python 实现（底层采用 `PyMuPDF` 与 `Pillow` 预编译包），因此在 Windows 10/11 上**完全不需要**安装 Bash、Poppler、ImageMagick 或 `curl`。
 
 制作纯资料课程笔记只需安装 **Python + XeLaTeX**；只有处理视频与本地 Whisper 转写时才额外需要 `ffmpeg`。
 
@@ -51,7 +51,7 @@ winget install --id=Gyan.FFmpeg -e
 
 ---
 
-## 2. 安装 `lecture-scribe`
+## 2. 安装 `Lecture-Scribe`
 
 ### 轻量核心版（纯课件 / Notebook / 网页讲义 / 论文）
 ```powershell
@@ -82,5 +82,5 @@ ffmpeg -version   # 仅视频课程需要
 ```
 
 ### Windows 实用提示
-- **中文路径与反斜杠**：`lecture-scribe` 已在底层统一输出 POSIX `/` 路径给 XeLaTeX，但仍建议将课程仓库放在无空格的纯英文路径下（例如 `D:\courses\cs336`）以获得最佳编译稳定性。
+- **中文路径与反斜杠**：`Lecture-Scribe` 已在底层统一输出 POSIX `/` 路径给 XeLaTeX，但仍建议将课程仓库放在无空格的纯英文路径下（例如 `D:\courses\cs336`）以获得最佳编译稳定性。
 - **WSL2 用户**：若习惯在 WSL2 Ubuntu 中开发，请直接参考 [linux_zh.md](linux_zh.md)。

@@ -1,9 +1,9 @@
 ---
 name: lecture-scribe
-description: Turn open frontier CS courses into structured, textbook-grade LaTeX/PDF scribe notes (with or without lecture videos, in any course/output language). Enforces evidence-first sourcing, 4-layer directory isolation, subtitle terminology correction, quality gates, and independent Critic visual review. Trigger words include lecture-scribe, scribe notes, course notes, 课程笔记, 课程讲义, 逐字稿.
+description: Turn open frontier CS courses into structured, textbook-grade LaTeX/PDF scribe notes (with or without lecture videos, in any course/output language). Enforces evidence-first sourcing, 4-layer directory isolation, subtitle terminology correction, quality gates, and independent Critic visual review. Trigger words include Lecture-Scribe, lecture-scribe, scribe notes, course notes, 课程笔记, 课程讲义, 逐字稿.
 ---
 
-# lecture-scribe Agent SOP
+# Lecture-Scribe Agent SOP
 
 Turn any open frontier CS lecture (slides, notebooks, web notes, executable scripts, code repos, assigned papers, and optional videos) into a textbook-grade, compilable LaTeX/PDF scribe note set with full provenance and deterministic quality verification.
 

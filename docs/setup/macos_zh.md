@@ -1,4 +1,4 @@
-# macOS 环境配置教程（`lecture-scribe`）
+# macOS 环境配置教程（`Lecture-Scribe`）
 
 [English](macos.md) | 中文版
 
@@ -37,7 +37,7 @@ brew install ffmpeg
 
 ---
 
-## 2. 安装 `lecture-scribe`
+## 2. 安装 `Lecture-Scribe`
 
 ### 轻量核心版
 ```bash

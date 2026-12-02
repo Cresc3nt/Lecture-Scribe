@@ -1,4 +1,4 @@
-"""Data schemas and YAML/JSON serialization for lecture-scribe courses and units."""
+"""Data schemas and YAML/JSON serialization for Lecture-Scribe courses and units."""
 
 from __future__ import annotations
 

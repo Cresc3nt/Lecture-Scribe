@@ -19,7 +19,7 @@ def _load_template(template_name: str, course_root: Path) -> str:
     return pkg_file.read_text(encoding="utf-8")
 
 
-def assemble_unit_wrapper(course_root: Path, unit_dir: Path, *, author: str = "lecture-scribe") -> Path:
+def assemble_unit_wrapper(course_root: Path, unit_dir: Path, *, author: str = "Lecture-Scribe") -> Path:
     """Render notes/notes.tex for a unit using its target_lang template and locked metadata."""
     course_cfg = CourseConfig.load(course_root / "course.yaml")
     paths = UnitPaths(unit_dir)

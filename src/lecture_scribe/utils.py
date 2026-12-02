@@ -15,7 +15,7 @@ from typing import Any
 from PIL import Image
 
 
-DEFAULT_USER_AGENT = "lecture-scribe/0.1 (+https://github.com/Cresc3nt/lecture-scribe)"
+DEFAULT_USER_AGENT = "Lecture-Scribe/0.1 (+https://github.com/Cresc3nt/Lecture-Scribe)"
 
 
 def sha256_file(path: Path) -> str:

@@ -1,10 +1,10 @@
-# lecture-scribe
+# Lecture-Scribe
 
 [English](README.md) | **中文文档**
 
 **把公开前沿课变成可精读的讲义，把跟课过程沉淀成自己的知识体系。**
 
-`lecture-scribe` 是一个面向开源计算机前沿课程的 AI Agent 插件与轻量工具链。无论课程有没有录像、使用什么语言、是否仍在随学期实时更新，它都能帮你把每节课整理成结构清晰、图文完整、可反复翻阅的 **LaTeX / PDF** 讲义。
+`Lecture-Scribe` 是一个面向开源计算机前沿课程的 AI Agent 插件与轻量工具链。无论课程有没有录像、使用什么语言、是否仍在随学期实时更新，它都能帮你把每节课整理成结构清晰、图文完整、可反复翻阅的 **LaTeX / PDF** 讲义。
 
 ---
 
@@ -25,9 +25,9 @@
 2. 将本仓库作为 **Plugin** 加载（Antigravity / Claude Code），或把 `skills/lecture-scribe/` 放到 Agent 的 skills 目录（Codex / Cursor）；
 3. 直接把课程链接或本地资料发给 Agent，用自然语言提需求即可：
 
-> *「用 lecture-scribe 把这节课整理成中文 LaTeX/PDF 讲义。」*
+> *「用 Lecture-Scribe 把这节课整理成中文 LaTeX/PDF 讲义。」*
 >
-> *「这门前沿课没有公开视频，用 lecture-scribe 结合它的课件和阅读清单整理一份完整讲义。」*
+> *「这门前沿课没有公开视频，用 Lecture-Scribe 结合它的课件和阅读清单整理一份完整讲义。」*
 >
 > *「第 5 讲刚更新，增量加进当前课程仓库，编译 `notes.pdf` 并做一轮独立审稿。」*
 
@@ -59,11 +59,11 @@
 - **macOS**：[docs/setup/macos_zh.md](docs/setup/macos_zh.md)
 - **Linux**：[docs/setup/linux_zh.md](docs/setup/linux_zh.md)
 
-安装 `lecture-scribe`：
+安装 `Lecture-Scribe`：
 
 ```bash
-git clone https://github.com/Cresc3nt/lecture-scribe.git
-cd lecture-scribe
+git clone https://github.com/Cresc3nt/Lecture-Scribe.git
+cd Lecture-Scribe
 
 # 基础安装（适合所有无视频课程）
 pip install -e .

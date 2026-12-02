@@ -1,4 +1,4 @@
-# Linux Setup Guide (`lecture-scribe`)
+# Linux Setup Guide (`Lecture-Scribe`)
 
 English | [中文版](linux_zh.md)
 
@@ -39,7 +39,7 @@ sudo pacman -S --needed ffmpeg
 
 ---
 
-## 2. Python & `lecture-scribe` Installation
+## 2. Python & `Lecture-Scribe` Installation
 
 Install [`uv`](https://docs.astral.sh/uv/) (or use `python3 -m venv` / Conda):
 ```bash
